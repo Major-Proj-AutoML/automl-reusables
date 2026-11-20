@@ -18,7 +18,7 @@ def extract_score(stdout: str, task_type: TaskType) -> Optional[float]:
     """Extract the final SCORE printed by a generated pipeline.
 
     Returns None if no SCORE line is found, the value is unparseable, or it
-    fails a sanity check (classification: [0, 1]; regression: finite).
+    fails a sanity check (classification: [0, 1]; regression: finite and <= 0).
     """
     match = _SCORE_RE.search(stdout)
     if match is None:
@@ -29,7 +29,7 @@ def extract_score(stdout: str, task_type: TaskType) -> Optional[float]:
         return None
 
     if task_type == TaskType.REGRESSION:
-        return score if math.isfinite(score) else None
+        return score if math.isfinite(score) and score <= 0.0 else None
     if 0.0 <= score <= 1.0:
         return score
     return None
